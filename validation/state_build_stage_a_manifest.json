@@ -1,0 +1,198 @@
+[
+  {
+    "job": "ffar2_wt",
+    "state": "active",
+    "backbone": "8J24D",
+    "surviving": 252,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 0,
+    "n_insertions": 1,
+    "n_inserted_residues": 14,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_r180a",
+    "state": "active",
+    "backbone": "8J24D",
+    "surviving": 252,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 1,
+    "n_insertions": 1,
+    "n_inserted_residues": 14,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_r255a",
+    "state": "active",
+    "backbone": "8J24D",
+    "surviving": 252,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 1,
+    "n_insertions": 1,
+    "n_inserted_residues": 14,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_e166l_l183m_c184a",
+    "state": "active",
+    "backbone": "8J24D",
+    "surviving": 252,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 3,
+    "n_insertions": 1,
+    "n_inserted_residues": 14,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar3_wt",
+    "state": "active",
+    "backbone": "8J21D",
+    "surviving": 256,
+    "coverage": [
+      1,
+      262
+    ],
+    "n_mutations": 0,
+    "n_insertions": 1,
+    "n_inserted_residues": 6,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar3_r185a",
+    "state": "active",
+    "backbone": "8J21D",
+    "surviving": 256,
+    "coverage": [
+      1,
+      262
+    ],
+    "n_mutations": 1,
+    "n_insertions": 1,
+    "n_inserted_residues": 6,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar3_r258a",
+    "state": "active",
+    "backbone": "8J21D",
+    "surviving": 256,
+    "coverage": [
+      1,
+      262
+    ],
+    "n_mutations": 1,
+    "n_insertions": 1,
+    "n_inserted_residues": 6,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_wt",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 256,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 8,
+    "n_insertions": 2,
+    "n_inserted_residues": 10,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_r180a",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 256,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 9,
+    "n_insertions": 2,
+    "n_inserted_residues": 10,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_r255a",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 256,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 9,
+    "n_insertions": 2,
+    "n_inserted_residues": 10,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar2_e166l_l183m_c184a",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 256,
+    "coverage": [
+      1,
+      266
+    ],
+    "n_mutations": 11,
+    "n_insertions": 2,
+    "n_inserted_residues": 10,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar3_wt",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 255,
+    "coverage": [
+      1,
+      262
+    ],
+    "n_mutations": 129,
+    "n_insertions": 2,
+    "n_inserted_residues": 7,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar3_r185a",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 255,
+    "coverage": [
+      1,
+      262
+    ],
+    "n_mutations": 130,
+    "n_insertions": 2,
+    "n_inserted_residues": 7,
+    "terminal_gaps": 0
+  },
+  {
+    "job": "ffar3_r258a",
+    "state": "inactive",
+    "backbone": "8Y6YA",
+    "surviving": 255,
+    "coverage": [
+      1,
+      262
+    ],
+    "n_mutations": 130,
+    "n_insertions": 2,
+    "n_inserted_residues": 7,
+    "terminal_gaps": 0
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "workflow_version": "comparative-cv-pmf-v2-rmsd-to-experiment-anchored-target",
+  "status": "design-approved; no new umbrella jobs may be submitted until the validation gates below pass",
+  "supersedes_for_future_runs": [
+    "cv_pmf_execution_plan.json",
+    "comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/locked_workflow_protocol.json",
+    "comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1_parallel/locked_workflow_protocol.json"
+  ],
+  "historical_data_policy": "Existing TM3-to-TM6-distance umbrella trajectories and their analyses are retained as historical coordinate-restrained data. They must not be merged with, or interpreted as, the RMSD-CV PMF.",
+  "system": "FFAR2-C2 in the same POPC/TIP3P/0.15 M NaCl environment at 310 K; each genotype has independently prepared active and inactive endpoint lineages.",
+  "endpoint_lineage": {
+    "r180a_inactive_start": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/state_build/inactive/ffar2_r180a/state_model.pdb",
+    "r180a_active_target": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/state_build/active/ffar2_r180a/state_model.pdb",
+    "wt_inactive_start": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/state_build/inactive/ffar2_wt/state_model.pdb",
+    "wt_active_target": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/state_build/active/ffar2_wt/state_model.pdb",
+    "provenance": "Active FFAR2 models are 8J24-D-backbone derived; inactive FFAR2 models are 8Y6Y-A-backbone derived. Target sequence and state checks are recorded in work/state_build/stage_c_verification.json."
+  },
+  "collective_variable": {
+    "name": "core-aligned activation-ridge RMSD to genotype-matched active target",
+    "direction": "inactive-to-active",
+    "units": "nm",
+    "definition": "At every frame, least-squares fit a fixed, activation-insensitive receptor-core C-alpha mask to the genotype-matched active reference. Calculate RMSD on the calibrated TM6 cytoplasmic-tip/activation-ridge C-alpha mask only, after that fit. The active target is therefore near 0 nm; the inactive starting endpoint is expected to have a larger value.",
+    "not_allowed": [
+      "whole-receptor RMSD without a core fit",
+      "RMSD evaluated after ligand or receptor self-alignment",
+      "an AF3 direct-membrane-input model as either state reference",
+      "a scalar distance used as a substitute for state classification"
+    ],
+    "reference_handling": "Generate a per-genotype PLUMED reference PDB from the equilibrated active-endpoint membrane system after deterministic topology mapping. Encode the core-fit and RMSD masks explicitly and retain atom-index, residue-map, PDB-hash and topology-hash manifests. Do not reuse atom serials from the historical TM3/TM6 protocol."
+  },
+  "preproduction_gates": [
+    "Rebuild and equilibrate the inactive-start and active-target systems independently from the experiment-anchored state_build PDBs using the same membrane, ligand, force-field and protonation contract.",
+    "Use plumed driver on endpoint coordinates and confirm: active endpoint RMSD-to-active is near zero; inactive endpoint RMSD-to-active is distinctly larger; values match an independent structural-analysis implementation within 0.01 nm.",
+    "Verify that the RMSD distributions from short unbiased endpoint trajectories are separable enough to place umbrella windows, while retaining overlap between adjacent proposed windows.",
+    "Validate the CV against an independent dual-reference classifier: core-fit TM6-tip RMSD to both 8J24-D and 8Y6Y-A, plus at least one orthogonal microswitch metric. No PMF state assignment is permitted from the biased CV alone.",
+    "Run exactly one restrained-window pilot from the inactive lineage. Require clean GROMACS/PLUMED logs, checkpoint restart, stable restraint statistics and a valid coordinate-to-reference mapping before any replica fan-out. GPU telemetry is observational only and is never a termination criterion."
+  ],
+  "umbrella_design_after_gates": {
+    "path_generation": "Generate a restrained inactive-to-active path in the new RMSD CV, then choose centers from the observed path range rather than carrying forward the obsolete 1.531-1.731 nm distance centers.",
+    "restraint": "Harmonic umbrella restraint; select kappa and center spacing only after the pilot establishes RMSD fluctuations and histogram overlap.",
+    "production": "Independent replicas and convergence analysis are still required: WHAM/MBAR, adjacent-window overlap, replica consistency, block convergence, endpoint-classifier reweighting and basin-definition sensitivity."
+  },
+  "interpretation": "A converged PMF is a free-energy profile along the core-aligned RMSD-to-active coordinate. Active/inactive population free energies may be reported only if the independently validated classifier defines persistent, well-sampled endpoint basins and the reweighted result is robust to reasonable basin definitions."
+}

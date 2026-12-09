@@ -1,0 +1,847 @@
+{
+  "workflow_version": "1.0",
+  "first_step": "acquire_and_validate_inactive_and_active_structures",
+  "sequence_policy": {
+    "compare_against": "experimental WT FASTA; otherwise explicitly identified canonical human UniProt FASTA",
+    "check": [
+      "receptor identity",
+      "chain and residue mapping",
+      "substitutions",
+      "insertions and deletions",
+      "missing coordinates",
+      "tags and fusions"
+    ],
+    "if_not_wt": {
+      "preferred": "Generate WT with AF3 using the experimental WT FASTA and experimental structure as template, as requested by user; then verify the output sequence and local structural quality",
+      "alternative": "Revert sequence differences directly on the experimental structure; rebuild side chains and needed missing segments, locally relax, and verify",
+      "provenance": "Record every substitution, modeled segment, template, sequence, confidence and file hash"
+    },
+    "af3_note": "WT and every research mutant must use their own sequence-specific AF3 output for production, as requested by user; all outputs require sequence and structural QC."
+  },
+  "current_override": {
+    "authorized_by_user": true,
+    "purpose": "Historical experimental-construct pipeline validation; not the new AF3 batch input",
+    "input_structures": [
+      "raw/8J24.cif",
+      "raw/8J21.cif"
+    ],
+    "sequence_status": "provisional_WT_user_authorized; original construct sequence retained",
+    "physical_sequence_is_verified_wt": false,
+    "replace_when_af3_arrives": true,
+    "invalidate_on_replacement": [
+      "receptor preparation",
+      "mutant models",
+      "docking grids",
+      "docking poses",
+      "membrane coordinates",
+      "topologies and equilibration"
+    ],
+    "retain_on_replacement": [
+      "ligand identities",
+      "specified stereochemistry",
+      "workflow code",
+      "audit history"
+    ],
+    "status": "historical pilot only; new batch uses user-supplied AF3 backgrounds"
+  },
+  "downstream_steps": [
+    "Acquire/validate inactive and active state structures; define comparable termini and align all structures into documented state-aware reference frames",
+    "Accept supplied AF3 backgrounds with documented noncanonical sequence differences; verify target mutations and atom-level geometry",
+    "Prepare each AF3 receptor consistently with CHARMM36-compatible protonation, disulfides, termini and validated sequence-specific topology",
+    "Prepare 27 ligand identities and explicitly labeled chemical states; cache valid CGenFF parameters by chemical state and release",
+    "Align reference sites into AF3 structures; execute 59 docking combinations with 3 seeds each and native-ligand diagnostics",
+    "Cluster poses, check pocket geometry and select documented representatives; preserve alternatives",
+    "Orient new complexes; construct local pure POPC membrane using fixed compatible parameter packages, with CHARMM-GUI reference/fallback",
+    "Solvate with CHARMM TIP3P, add 0.15M water-phase NaCl and neutralize; audit counts, topology, chemistry and pose preservation",
+    "Strict grompp and TPR readback; energy minimization to force criterion, then geometry QC",
+    "Run staged equilibration and validate stability and restraint release as a separate execution phase",
+    "Deliver per-system package and evidence; production simulation and functional interpretation remain later stages"
+  ],
+  "no_hidden_activity_lookup": true,
+  "pilot_results_are_functional_activity_predictions": false,
+  "mutant_structure_policy": {
+    "required_method": "AF3 output for each mutant sequence",
+    "sequence_source": "Apply only the specified research substitutions to the verified experimental WT FASTA; all other residues and construct boundaries must match the WT background",
+    "production_inputs": [
+      "FFAR2 WT",
+      "FFAR3 WT",
+      "FFAR2 R180A",
+      "FFAR2 R255A",
+      "FFAR3 R185A",
+      "FFAR3 R258A",
+      "FFAR2 E166L/L183M/C184A"
+    ],
+    "comparability": "Use consistent template selection, receptor/complex composition and AF3 settings across WT and mutants; record deviations",
+    "validation": [
+      "Verify actual output sequence and residue mapping, including all requested substitutions and absence of unintended changes",
+      "Inspect pocket geometry, missing segments, clashes and local confidence; inspect PAE when available",
+      "Record AF3 version or service, sequences, template identifiers, available seeds, confidence and file hashes"
+    ],
+    "direct_mutation_models": "Historical pilot and optional diagnostic controls only; not accepted as final production mutant structures",
+    "after_acceptance": "Independently prepare and dock into each accepted AF3 structure; rerun orientation, membrane building, parameterization and equilibration for all replaced models",
+    "status": "7 inactive-state candidate AF3 models received; target mutations match supplied WT backgrounds; user accepted continuing with disclosed noncanonical backgrounds; active-state structures still required"
+  },
+  "final_system_requirements": {
+    "builder": "Local geometry route with validated compatible parameters; CHARMM-GUI retained as reference/fallback",
+    "execution": "Follow execution_route; never treat successful local geometry as independent ligand parameterization",
+    "protein_forcefield": "CHARMM36",
+    "lipid_forcefield": "CHARMM36",
+    "water_model": "CHARMM TIP3P with matching CHARMM water/ion parameters",
+    "output_engine": "GROMACS",
+    "ligand_forcefield": "CHARMM-compatible CGenFF or reviewed CHARMM custom parameters; record charge and parameter penalties",
+    "do_not_silently_substitute": [
+      "CHARMM36m for explicitly requested CHARMM36",
+      "AMBER protein or lipid force fields",
+      "GAFF or OpenFF ligand parameters",
+      "generic TIP3P parameters from another force field",
+      "OpenMM-only delivery"
+    ],
+    "package_required": [
+      "GROMACS input and minimized coordinates",
+      "topol.top and all included ITP/parameter files",
+      "Ligand chemical identity, charge, force-field release and parameter provenance",
+      "Minimization/equilibration/production MDP, index groups and restraints",
+      "Input hashes, exact commands, seeds and per-stage logs",
+      "Builder version, run manifest, QC report and archive checksums",
+      "Original CHARMM-GUI archive/job ID when CHARMM-GUI is used"
+    ],
+    "validation": "Verify archive content, components, charges and force-field/water consistency; strict gmx grompp without -maxwarn; do not infer package validity from the download page alone"
+  },
+  "builder_skill": {
+    "name": "charmm-gui-system-builder",
+    "version": "2.2.0",
+    "source": "https://github.com/ChenyanLiao/CHARMM-GUI-System-Builder",
+    "local_path": "/Users/bytedance/.codex/skills/charmm-gui-system-builder/SKILL.md",
+    "status": "in use; CHARMM-GUI job submitted and membrane assembly completed"
+  },
+  "previous_builder_candidates": {
+    "dabble": "not selected for current delivery",
+    "mstool": "not selected for current delivery",
+    "openmm_amber_trial": "superseded exploratory route; no membrane build completed"
+  },
+  "submission_status": "first membrane pilot built; archive and strict GROMACS preprocessing validated",
+  "active_charmm_gui_job": {
+    "jobid": "9570023570",
+    "target": "FFAR2 provisional WT + molecule7",
+    "run_directory": "/Users/bytedance/Documents/ChatGPT/benchmark/ffar-md-pilot/charmm_gui/20261126_FFAR2_ligand7_candidate",
+    "initial_upload_status": "account job list: step1 Done",
+    "pdbreader_parameterization_status": "generated; normal termination and local PDB/PSF/CRD readback verified",
+    "membrane_build_status": "completed and downloaded",
+    "final_package_status": "archive and package validated; strict minimization grompp passed; scientific candidate remains",
+    "resume_same_job_only": true,
+    "ligand_parameters": {
+      "forcefield": "CGenFF",
+      "charge": -1,
+      "parameter_penalty": 33.1,
+      "charge_penalty": 21.985
+    },
+    "orientation_status": "PPM approved by user; autonomous routine continuation authorized",
+    "actual_molecules": {
+      "PROA": 1,
+      "LIG": 1,
+      "POPC": 262,
+      "SOD": 56,
+      "CLA": 65,
+      "TIP3": 21146
+    },
+    "net_charge_e": 0,
+    "local_MD_executed": false,
+    "report": "/Users/bytedance/Documents/ChatGPT/benchmark/ffar-md-pilot/charmm_gui/20261126_FFAR2_ligand7_candidate/02_Review/技术验证结果.txt"
+  },
+  "autonomy_policy": "User explicitly delegates subsequent routine decisions without repeated questions; continue within authorized technical build scope. Authentication/CAPTCHA and genuine unresolved blockers may require intervention.",
+  "af3_intake": {
+    "report": "/Users/bytedance/Documents/ChatGPT/benchmark/ffar-md-pilot/reports/af3_intake_audit.json",
+    "supplied_FFAR2_length": 311,
+    "supplied_FFAR3_length": 314,
+    "canonical_FFAR2_length": 330,
+    "canonical_FFAR3_length": 346,
+    "canonical_background_substitutions": {
+      "FFAR2": 11,
+      "FFAR3": 23
+    },
+    "sequence_gate_passed": false,
+    "user_disposition": "User accepted proceeding after sequence differences were disclosed; use supplied AF3 backgrounds and retain explicit sequence caveat, never relabel as canonical WT."
+  },
+  "docking_workflow": {
+    "status": "expanded protocol recorded; not yet executed on supplied AF3 structures",
+    "input_acceptance": [
+      "Verify actual sequence against declared WT background and canonical reference; record differences, numbering, truncation and requested mutations",
+      "Check missing atoms, chain breaks, severe clashes and disulfides; assess pocket confidence and PAE when supplied",
+      "Supplied AF3 structures replace pilot direct-mutation structures; never transfer old poses without alignment and redocking"
+    ],
+    "receptor_preparation": {
+      "remove": "Unrelated proteins and bulk components only after recording their structural role; preserve justified disulfides, cofactors and pocket components",
+      "missing_regions": "No silent bonds across unresolved gaps; rebuild or explicitly document segmentation",
+      "hydrogens": "Initial pH 7.4 convention; inspect histidine and local protonation consistently across systems",
+      "forcefield": "Use CHARMM36-compatible restrained preparation for the new comparative batch; historical AMBER14 vacuum preparation remains pilot provenance only",
+      "relaxation": "Restrained local energy minimization with backbone preservation; retain before/after geometry and logs",
+      "flexibility": "Rigid receptor for primary Vina screen; AF3 conformations and optional side-chain alternatives are separate receptor ensemble branches"
+    },
+    "ligand_preparation": {
+      "IDs": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22"
+      ],
+      "method": "RDKit molecular validation, explicit hydrogens, 3D conformers and Meeko PDBQT",
+      "baseline_formal_charge": -1,
+      "stereochemistry": "Preserve specified E/Z; never silently resolve unspecified stereochemistry. Any enumerated enantiomers are separately labeled branches.",
+      "identity_checks": [
+        "Connectivity",
+        "Formal charge",
+        "Atom mapping",
+        "Specified stereochemistry",
+        "SMILES-SDF-PDBQT round-trip consistency"
+      ]
+    },
+    "engine": {
+      "name": "AutoDock Vina",
+      "version": "1.2.7",
+      "preparation": "Meeko",
+      "scoring": "Vina default; scoring function is not CHARMM36"
+    },
+    "search": {
+      "center": "Transform experimental acetate/butyrate site into each AF3 receptor frame by conserved transmembrane/pocket structural alignment",
+      "box_size_A": [
+        18,
+        18,
+        18
+      ],
+      "box_review": "Verify intended pocket and all relevant ligand extents; do not expand into unrelated sites without recording a branch",
+      "seeds": [
+        20261126,
+        20261127,
+        20261128
+      ],
+      "exhaustiveness": 32,
+      "num_modes_per_seed": 20,
+      "status": "planned expanded settings; historical pilot used one seed, exhaustiveness 8, num_modes 9"
+    },
+    "native_redocking": {
+      "FFAR2": "C2 acetate",
+      "FFAR3": "C4 butyrate",
+      "measure": "Symmetry-aware heavy-atom RMSD in aligned receptor frame, without independently fitting ligand",
+      "historical_top_pose_RMSD_A": {
+        "FFAR2": 0.8079127428,
+        "FFAR3": 0.6257434245
+      },
+      "interpretation": "Diagnostic only; AF3 cross-docking differences must be reported and do not automatically validate molecule7"
+    },
+    "pose_selection": [
+      "Keep all poses and scores from all seeds",
+      "Cluster symmetry-aware ligand heavy-atom coordinates across seeds at 2 A RMSD in the same receptor frame",
+      "Check pocket occupancy, carboxylate interaction geometry, clashes and reproducibility across seeds",
+      "Do not require arginine contacts in mutants where that arginine was removed; do not bias selection toward expected functional responses",
+      "Select a documented representative per baseline system using score and structural evidence; preserve alternative plausible clusters as optional independent membrane branches",
+      "If top scoring pose is displaced from the reference pocket, flag it and investigate rather than automatically sending it to membrane building"
+    ],
+    "interpretation": "Docking scores and MD contacts are not functional pEC50/Emax or experimental affinity; no hidden activity or mutant result lookup",
+    "provenance": [
+      "Version and exact command",
+      "Input hashes and residue/atom mapping",
+      "Aligned reference site and grid",
+      "Seeds, all poses and scores",
+      "Clustering and selection rationale",
+      "Rejected poses and QC reasons"
+    ]
+  },
+  "membrane_workflow": {
+    "builder": "Local GMX-BUILDER geometry + validated CHARMM36/CGenFF parameter cache + GROMACS adapter",
+    "per_complex": "Use accepted AF3 receptor and newly selected docking representative; orient by PPM, inspect and preserve pose lineage",
+    "parameters": {
+      "protein": "CHARMM36",
+      "lipid": "CHARMM36",
+      "water": "CHARMM TIP3P",
+      "ligand": "CGenFF; record charge and penalties; review uncertain terms",
+      "bilayer": "Symmetric pure POPC",
+      "salt": "0.15 M NaCl plus neutralization",
+      "temperature_K": 310,
+      "minimum_water_each_side_A": 22.5,
+      "output": "GROMACS"
+    },
+    "checks": [
+      "Reuse each job ID; never create replacement jobs merely for slow pages",
+      "Backend normal termination for each stage",
+      "Real archive inspection before extraction",
+      "Verify C36 rather than C36m; CHARMM TIP3P hydrogen LJ, ligand identity and charge",
+      "Actual lipid and ion counts and net charge",
+      "No spurious cross-gap peptide bonds; justified disulfides and caps",
+      "Pose lineage through orientation, assembly and GROMACS conversion",
+      "Strict gmx grompp without -maxwarn; TPR readback",
+      "Check residual clashes, forces and energies after full minimization; staged equilibration and restraint release remain separate execution stages"
+    ],
+    "pilot_status": "Both reference and local old-construct technical cases passed strict preprocessing and GROMACS minimization; no AF3 batch systems completed",
+    "production_ready": false,
+    "reference_builder": "CHARMM-GUI Protein/Membrane Builder"
+  },
+  "system_inventory": {
+    "count_unit": "Unique receptor-sequence-background × ligand identity, one selected pose and one membrane condition; excludes replicas and extra microstate/pose branches",
+    "A01": {
+      "ligands": 27,
+      "WT_backgrounds": 2,
+      "complexes": 54
+    },
+    "B01": {
+      "ligand_id": "7",
+      "backgrounds": 7,
+      "complexes": 7,
+      "WT_complexes_shared_with_A01": 2,
+      "additional_mutant_complexes": 5
+    },
+    "unique_baseline_complexes": 59,
+    "AF3_receptor_models": 7,
+    "planned_vina_seed_runs": 177,
+    "native_control_redocking": "Included as 2 of the 54 WT ligand systems; no extra baseline membrane systems",
+    "manifest": "/Users/bytedance/Documents/ChatGPT/benchmark/ffar-md-pilot/inputs/complex_system_manifest.csv",
+    "not_in_base_count": [
+      "Old construct technical pilot",
+      "Apo receptors",
+      "Extra docking pose membrane branches",
+      "Stereoisomer/protonation sensitivity branches",
+      "Independent MD replicas"
+    ],
+    "replica_example": "3 independent replicas per baseline complex would mean 177 simulation replicas; not yet an execution request",
+    "missing_activity": "Ligands 11 and 17 remain included structurally; no activity values fabricated"
+  },
+  "local_builder_alternative": {
+    "candidate": "GMX-BUILDER",
+    "source": "https://github.com/AkaseToshiyuki/GMX-BUILDER",
+    "commit": "50a8a410afe249f35578f5635a3655ae5e43ca77",
+    "stock_full_replacement": false,
+    "reason": "CGenFF 5.0 versus 4.1 incompatibility in stock CHARMM36 import",
+    "tested_scope": "Local membrane geometry plus GROMACS solvation, water-phase salt, strict preprocessing and minimization; existing PPM orientation and exact parameter files reused",
+    "case": "Old FFAR2 construct + ligand7, matched to CHARMM-GUI job9570023570",
+    "case_passed": true,
+    "report": "/Users/bytedance/Documents/ChatGPT/benchmark/ffar-md-pilot/alternatives/20261127_FFAR2_ligand7/替代方案测试报告.txt",
+    "equilibration_executed": false,
+    "all_59_validated": false,
+    "batch_route": "Candidate only; validate each new AF3 protein topology and each ligand chemical state before applying; never relabel CGenFF version or substitute local approximate parameters"
+  },
+  "updated_date": "2026-11-30",
+  "af3_direct_membrane_input_2026-11-29": {
+    "decision": "User directed that all 14 apo receptor membrane systems take their receptor structure directly from AlphaFold3, replacing the PDBFixer experiment-anchored state_model.pdb files, because the PDBFixer rebuilt loops carried inverted-CA (D-amino) residues that no reflection/minimization repair could keep fixed. No PDBFixer D-amino repair step is used.",
+    "receptor_sources": {
+      "active_7": "work/active_state/af3_output_templated/<tag>_active_templated/<...>_model.cif (single-chain 8J24-D FFAR2 / 8J21-D FFAR3 template + deep MSA)",
+      "inactive_7": "work/active_state/af3_output_inactive/<tag>_inactive_templated/<...>_model.cif (8J23-A template batch, task t-20261129180430-c8df9)"
+    },
+    "conversion": "work/membrane_build/scripts/convert_af3_receptors_to_pdb.py: top-ranked AF3 CIF -> single chain A PDB, standard amino-acid heavy atoms only (H stripped; gmxbuilder re-protonates at pH 7), 1..N trimmed-query numbering preserved. Output work/membrane_build/af3_receptors/{active,inactive}_<tag>.pdb (14 files).",
+    "numbering_identity": "AF3 numbers residues 1..N from the trimmed query, identical to the old state models: FFAR2 CYS at 74/156, FFAR3 at 73/154, so the build-config disulfide resids are unchanged. Triple mutant C184A correctly drops that CYS while retaining 74/156.",
+    "prebuild_qc": "work/membrane_build/scripts/af3_receptor_structure_qc.py -> work/membrane_build/qc/af3_receptor_structure_qc.json. Result 14/14 pass: zero D-like residues (CA chirality determinant), disulfide SG-SG 1.96-2.01 A (<2.5), length 266 (FFAR2)/262 (FFAR3), no missing backbone.",
+    "ffar2_inactive_state_limitation": {
+      "finding": "Receptor-only AF3 cannot produce a compact inactive FFAR2 TM6 regardless of template. The 8J23-A 'inactive' template is itself active-like (internal R3.50-TM6 = 17.6 A). A true-inactive 8Y6Y-A-templated re-fold (4 FFAR2 jobs, task t-20261129190426-66lwz) converged to the same ~17.1 A intermediate as 8J23 and no-template runs; 10/10 samples across both batches cluster 16.94-17.30 A, none reach the inactive 16.56 A band.",
+      "quantified_gap": "Core-aligned TM6-tip mean CA displacement of the AF3 intermediate is 0.60 A vs active 8J24-D but 1.93 A vs inactive 8Y6Y-A (max single tip residue 3.01 A); whole-receptor CA RMSD 0.60 vs 2.11 A. The internal scalar (17.10) sits mid-band (0.54 A from inactive 16.56, 0.56 A from active 17.66) but 3D geometry shows an active-like outward TM6.",
+      "ffar3_unaffected": "All FFAR3 inactive routes sit 15.96-16.21 A, clearly inside the inactive band (active 8J21-D = 17.33 A); FFAR3 inactive models are reliable.",
+      "user_disposition": "User accepted the pure-AF3 intermediate for FFAR2 rather than a hybrid 8Y6Y-backbone splice; downstream membrane MD is expected to relax states. The weak initial FFAR2 active/inactive TM6 contrast is a documented limitation, not hidden. 8Y6Y batch is retained as template-independence evidence.",
+      "state_metric_artifacts": "work/active_state/qc/inactive_af3_tm6_classification.json; memory af3-inactive-template-decision.md"
+    },
+    "mini_gs_active_evidence": "FFAR2 active state is independently supported by the 2-chain mini-Gs cofold (task t-20261129171620-fgcnz) whose 5/5 samples reach internal R3.50-TM6 17.35-17.70 A inside the active anchor band; see af3-minigs-cofold memory.",
+    "build_configs": "work/membrane_build/scripts/generate_batch_configs.py now points modules.input.pdb at the 14 AF3 chain-A PDBs (not state_model.pdb); same CHARMM36/POPC/TIP3P/0.15 M NaCl/310 K contract and per-family disulfide resids. 14 YAMLs under work/membrane_build/batch/<state>_<tag>/build.yaml, all validated (pdb exists, cys correct, ff flags present).",
+    "verification_build": {
+      "task_id": "t-20261129203814-mmgg9",
+      "system": "active_ffar2_wt (same construct as pilot r5, isolating the input-structure change)",
+      "purpose": "End-to-end AF3-input gmxbuilder build must pass the same QC gates as the pilot before the remaining 13 are fanned out; batch output is not production evidence until its own gate passes."
+    }
+  },
+  "gmx_gpu_engine_2026-11-29": {
+    "two_engines": "Construction/QC uses the self-contained CPU GROMACS 2026.3 (TPR v138, GPU support disabled). Production MD uses CUDA mixed-precision GROMACS 2023.5 (TPR v129 max). TPRs are not cross-compatible, so the GPU runner re-grompps from engine-agnostic text inputs (topol.top/input.gro/index.ndx/mdp) with 2023.5.",
+    "gpu_offload_limits": "2023.5 hard-aborts on -pme gpu (no PME GPU impl) and -bonded gpu (CHARMM36 CMAP lacks GPU impl). Working invocation: mdrun -ntmpi 1 -nb gpu -bonded cpu -pme cpu; nonbonded + integrator update + constraints on GPU, PME mesh (~22%) + bonded on CPU.",
+    "validated_run": "Pilot r5 task t-20261129153438-bnr4q confirmed GPU short-range kernels + GPU update/constraints; mini converged, all 6 equili zero LINCS warnings, ~84 ns/day; production_1 reached 2.762 ns before user-ordered cancel (full production not required now).",
+    "disulfide_patch": "Native CHARMM36 SM disulfide via runtime CYX registration; V4 audit hash-binds assign.py/hdb.py and on-disk force field, so no audited bytes are edited.",
+    "membrane_spec": "Pure symmetric POPC, area-balanced (pilot 128 lower/130 upper leaflet; >=128 per leaflet), >=2.25 nm water each side, CHARMM TIP3P (hydrogen LJ retained), 0.15 M NaCl + neutralization, 310 K, net charge 0."
+  },
+  "execution_route": {
+    "primary": "Local GMX-BUILDER geometry + validated CHARMM36/CGenFF parameter cache + GROMACS adapter",
+    "reference_and_fallback": "CHARMM-GUI for benchmark, required parameter preparation or unsupported systems; reuse job IDs",
+    "prerequisite": "Before each new AF3 system, generate and validate its own compatible protein topology and the correct ligand chemical-state parameter package; pilot topology cannot be reused for changed protein sequences",
+    "scope_of_local_validation": "One old FFAR2+ligand7 case through energy minimization and equilibration input preprocessing; no finite-temperature equilibration tested",
+    "CGenFF_import": "Stock GMX-BUILDER CHARMM36 CGenFF4.1 import is not used for CGenFF5.0 packages; retain actual parameter version and validated payload",
+    "batch_status": "2/59 unique baseline complex identities accepted through assembly/minimization; 3 state-labelled example packages. No finite-temperature completion yet."
+  },
+  "stage_status": {
+    "AF3_models_received": 7,
+    "sequence_differences_disclosed_and_user_accepted": true,
+    "AF3_full_structural_QC": "14/14 current AF3 inputs pass prebuild chirality/backbone/disulfide gate; FFAR2 inactive conformational limitation retained",
+    "pilot_docking_jobs_completed": 9,
+    "final_AF3_docking_combinations_completed": 2,
+    "reference_membrane_case_completed": 1,
+    "local_membrane_case_completed": 1,
+    "pilot_GROMACS_minimization_cases_completed": 2,
+    "final_AF3_membrane_systems_completed": 2,
+    "equilibration_runs_completed": 0,
+    "production_runs_completed": 0,
+    "active_state_structure_acquisition": "completed_2026-11-27_experiment_anchored_14_two_state_models_validated",
+    "terminal_trimming_and_common_frame_alignment": "completed_2026-11-27_trimmed_inputs_plus_common_frame_14_cif",
+    "inactive_core_trim_completed": 7,
+    "apo_AF3_assembly_minimization_accepted": 14,
+    "AF3_complex_assembly_minimization_identities_completed": 2,
+    "AF3_state_specific_complex_builds_accepted": 3,
+    "final_AF3_membrane_systems_completed_scope": "unique receptor-ligand identities through membrane assembly/minimization only; no equilibration or production completed"
+  },
+  "initial_structure_acquisition": {
+    "status": "completed_2026-11-27_experiment_anchored_two_state_build_14_models_validated_and_common_frame_aligned",
+    "state_coverage": {
+      "required_states": [
+        "inactive",
+        "active"
+      ],
+      "inactive": "Current supplied AF3 receptor models are treated as inactive-state candidates only after state validation; do not infer state solely from source label",
+      "active": {
+        "preferred": "Generate each active-state FFAR2/FFAR3 WT and requested mutant using a validated active-state GPCR template, preserving target sequence and documenting template alignment/coverage",
+        "alternative": "Predict active GPCR–G protein complex by including an explicitly selected and documented G-protein sequence/construct; validate receptor activation microswitches, interface and complex stoichiometry",
+        "decision": "Choose the approach based on template coverage, sequence compatibility and evidence quality; do not fabricate missing active-state structures",
+        "production_scope": "Determine required receptor backgrounds and ligand combinations for the evidence question before expanding system count"
+      }
+    },
+    "terminal_trimming": {
+      "rule": "Remove low-confidence N- and C-terminal regions only when they are outside the conserved structured/core region and not required for ligand binding, activation, G-protein coupling, disulfides or construct integrity",
+      "method": "Use confidence, missing coordinates, sequence alignment and structural evidence to define explicit residue boundaries; apply matched comparable boundaries to FFAR2/FFAR3 where biologically and structurally justified, not by forcing equal residue numbers or length",
+      "preserve": "Retain full untrimmed source structures and sequence/residue mapping; create versioned trimmed derivatives",
+      "validation": [
+        "Verify no change to conserved GPCR transmembrane core and orthosteric pocket",
+        "Check retained termini and chain continuity; do not create bonds across removed/internal gaps",
+        "Compare aligned core RMSD, residue coverage and lengths; document unavoidable differences",
+        "For active complexes, retain any terminal segment required for G-protein or template-supported interactions"
+      ],
+      "input_stage": "For new active predictions, trim low-confidence N/C terminal residues directly from each receptor input sequence before modeling, using matched FFAR2/FFAR3 core boundaries justified by alignment and structure. Preserve original full-length sequences and a residue mapping.",
+      "inactive_handling": "Do not rerun inactive predictions; apply the matched core boundaries directly to the seven existing inactive AF3 output CIFs as versioned trimmed derivatives, verify geometry and keep full-length provenance and residue mapping.",
+      "active_handling": "Trim receptor input sequences before active cofolding; G-protein chains are full-length constructs taken from the reference complex.",
+      "confirmed_boundaries": {
+        "rule": "homology-matched core boundaries, supplied-sequence 1-based inclusive numbering",
+        "FFAR2": {
+          "keep": "9-274",
+          "length": 266,
+          "evidence": "pLDDT<70 at 1-3 and 273+; 8J24 resolved span 4-274; N boundary aligned to FFAR3 16"
+        },
+        "FFAR3": {
+          "keep": "16-277",
+          "length": 262,
+          "evidence": "pLDDT<70 at 1-12 and 276+; 8J21 resolved span 13-291; boundaries aligned to FFAR2 9 and 274"
+        },
+        "applies_to": [
+          "trimmed active cofold input sequences",
+          "trimmed inactive AF3 output CIF derivatives",
+          "all seven receptor backgrounds incl. mutants"
+        ],
+        "mapping_artifact": "work/active_state/trim_analysis/"
+      }
+    },
+    "coordinate_frame": {
+      "rule": "Before modeling, align all receptor structures to a single documented reference coordinate frame",
+      "reference": "Select one experimental GPCR structure per state or a justified common core reference; use conserved transmembrane/core residues, excluding flexible termini and state-specific/mobile regions",
+      "apply_to": [
+        "inactive WT and mutants",
+        "active WT and mutants",
+        "active GPCR–G-protein complexes as applicable"
+      ],
+      "record": [
+        "reference structure and chain",
+        "residue correspondence and selection mask",
+        "alignment transform",
+        "atom selection and software/version",
+        "RMSD and aligned residue coverage"
+      ],
+      "caution": "Alignment standardizes coordinates only; it does not make conformations or activation states equivalent",
+      "stage": "Apply the common-frame transformation after structure generation and terminal trimming, before docking/receptor preparation; do not transform raw AF3 input sequences."
+    },
+    "gate": "Complete state-specific structure QC, terminal-boundary review, sequence/mutation validation and common-frame alignment before receptor preparation, docking or MD.",
+    "active_state_strategy": {
+      "primary_attempt": "Use an experimentally resolved active GPCR-G-protein complex from RCSB as structural template/context; attempt receptor+G-protein AF3 prediction first, using the same G-protein system for FFAR2 and FFAR3. The deliverable is the receptor active-state structure, not the complex.",
+      "ffar2_candidate_template": "RCSB 8T3S, active butyrate-bound FFAR2-Gq complex; evaluate chain mapping, receptor coverage and engineered Gq compatibility before use.",
+      "ffar3_candidate_template": "RCSB 8JEI and 9JKS, active agonist-bound FFAR3/HCAR3-Gi complexes; compare coverage/resolution and select one documented template.",
+      "fallback": "If receptor+G-protein prediction cannot produce a validated active receptor, independently predict active receptor using the selected active-state receptor template; retain the same seven receptor sequence/mutation backgrounds as inactive.",
+      "scope": "Strip/analyze the G-protein from the final receptor deliverable after validating the receptor active-state conformation; preserve complex input and provenance.",
+      "same_g_protein_system_for_both": "required",
+      "status": "construct_confirmed_preparing_trimmed_inputs",
+      "g_protein_system": "Gi heterotrimer, three chains only (no scFv/nanobody): engineered GNAI1 Ras-domain construct + full GNB1 (340 aa) + GNG2 (57 aa construct)",
+      "ffar2_fallback_template": "8J24 chain D (or 9CM7 chain R) active Gi-coupled FFAR2 receptor",
+      "ffar3_fallback_template": "8J21 chain D active Gi-coupled FFAR3 receptor",
+      "reference_complexes": {
+        "FFAR2": "RCSB 8J24 (local work/downloads): active acetate-bound FFAR2-Gi; receptor chain D maps supplied-sequence index 4-275 (259 resolved). Additional FFAR2-Gi refs: 9CM7, 9K1D.",
+        "FFAR3": "RCSB 8J21 (local work/downloads): active butyrate-bound FFAR3-Gi; receptor chain D maps supplied-sequence index 13-292 (275 resolved)."
+      },
+      "excluded_templates": "RCSB 8JEI/9JKS are HCAR3 (GPR109B), a different receptor, NOT FFAR3 (GPR41); removed from FFAR3 template candidates after identity check.",
+      "g_protein_construct_evidence": "GNB1 and GNG2 chains are byte-identical between 8J24 and 8J21; GNAI1 constructs differ only at N termini (217 vs 225 aa, AH-domain deleted in both). One shared G-protein sequence set will be used for all cofold jobs.",
+      "construct_decision": "Use experimentally validated truncated Gi constructs from 8J21/8J24: 8J21 GNAI1 Ras-domain construct (225 aa) + shared full-length GNB1 (340 aa) + shared GNG2 (57 aa); identical G-protein sequence set for all seven FFAR2/FFAR3 cofold jobs; scFv excluded.",
+      "cofold_outcome": {
+        "status": "failed_active_state_qc",
+        "task_id": "t-20261127172936-wp7gw",
+        "qc_report": "work/active_state/qc/active_cofold_qc.json",
+        "findings": [
+          "all 7 jobs: receptor pTM 0.79-0.80; CORRECTED 2026-11-27: earlier 'inactive-class TM6' label used a mis-located window (frac 0.58-0.70 = rigid bundle core). With calibrated TM6-tip window (frac 0.745-0.80, see state_qc_correction) cofold receptors are open-TM6 active-like/intermediate, same geometry as all other AF3 runs. G-protein interface failure stands (GNAI1 pTM 0.23, ipTM 0.16-0.20, PAE 17-22 A)",
+          "GNAI1 construct chain pTM 0.23; R-Galpha ipTM 0.16-0.20, PAE 17-22 A; interface not formed",
+          "GNB1/GNG2 modeled confidently (0.47-0.48 / 0.80-0.81 pTM) but do not contact receptor correctly",
+          "no clashes; fraction disordered 0.1"
+        ],
+        "root_cause": "gap-stripped non-contiguous engineered GNAI1 Ras construct cannot be reconstructed without templates; active-state coupling constraint lost",
+        "next_action": "fallback: active-receptor-only AF3 prediction with explicit mmCIF templates from 8J24 (FFAR2) / 8J21 (FFAR3) receptor chains; same 7 backgrounds and same trimmed boundaries"
+      },
+      "templated_fallback_submission": {
+        "submitted": "2026-11-27",
+        "job_tag": "af3fold_ffar_active_templated",
+        "n_jobs": 7,
+        "input_dir": "work/active_state/af3_input_templated",
+        "output_dir": "work/active_state/af3_output_templated",
+        "templates": "single-chain mmCIF: 8J24 chain D (FFAR2), 8J21 chain D (FFAR3)",
+        "mapping": "pairwise-alignment queryIndices/templateIndices; 253/266 and 257/262 mapped pairs",
+        "composition": "receptor-only, explicit active experimental template, same trimmed deep MSA",
+        "status": "completed_2026-11-27",
+        "first_attempt": "failed: gemmi single-chain mmCIF dropped _pdbx_audit_revision_history (ValueError: structure must have a release date)",
+        "fix": "single-chain protein-only template with minimal revision_history loop (release 2024-01-24); verified via alphafold3.structure.from_parsed_mmcif end-to-end; ligand HETATM removed",
+        "resubmitted_job_tag": "af3fold_ffar_active_templated_v2",
+        "resubmitted": "2026-11-27",
+        "v2_outcome": "7/7 completed; template features verified non-empty offline (239 CA, real xyz, work/active_state/qc/ffar2_wt_active_templated_template_feature_check.json); but template structurally ineffective: full-CA pairwise RMSD templated vs no-template = 0.46-0.63 A"
+      },
+      "state_qc_correction": {
+        "date": "2026-11-27",
+        "v1_window_error": "fractional window 0.58-0.70 of reference chain length lands on the rigid helix bundle; active-active residuals there ~1.4 A and inactive-active ~1.2 A, so it cannot discriminate states; the earlier 'all models inactive-class' conclusion was an artifact of this window",
+        "calibration": "experimental inactive FFAR2 = RCSB 8Y6Y (GLPG0974 antagonist, single chain, no G protein); experimental active = 8J24 chain D and 9CM7 chain R. Per-residue profile after core Kabsch places the activation ridge at reference fraction 0.745-0.80 (TM6 cytoplasmic tip, 4-11 A between states; helix core <1.5 A). Controls: 8Y6Y classified inactive (margin -5.85 A), 9CM7 active (margin +4.30 A)",
+        "scripts": [
+          "work/active_state/scripts/state_test_v2.py (superposition TM6-tip classification, qc/state_discrimination_v2.json)",
+          "work/active_state/scripts/internal_tm6_metric.py (frame-independent R3.50-TM6 tip internal distances, qc/internal_tm6_metric_v3.json)",
+          "work/active_state/scripts/check_template_features.py (offline AF3 featurisation verification)"
+        ],
+        "results": {
+          "all_af3_models": "14/14 AF3 receptors (7 template-free + 7 active-templated) and both cofold WT receptors are open-TM6 active-like/intermediate: TM6-tip vs active exp 3.5-3.9 A vs vs inactive exp 6.3-6.5 A (FFAR2); no AF3 run produces a closed/inactive TM6",
+          "absolute_gap": "models remain 3.7-3.9 A from experimental active at TM6 tip (experimental active-active control 0.72 A), core RMSD 2.6-2.9 A vs 1.2 A exp-exp: intermediate open state, not a precise active-state reconstruction",
+          "template_effect": "templated vs no-template same-background full-CA RMSD 0.46-0.63 A; internal R3.50-TM6tip distances differ <=0.1 A: AF3 template conditioning does not change the conformation; open TM6 comes from the AF3 sequence/MSA prior",
+          "internal_metric": "R3.50-to-TM6-tip mean: exp active 17.5-18.0 A, exp inactive 8Y6Y 16.1 A, AF3 models 16.0-17.3 A (between, nearer active); ionic-lock region non-discriminative in FFAR2 (active 9.0 vs inactive 8.7 A), models match experiment",
+          "ffar3": "no inactive experimental FFAR3 entry exists in PDB (only 8J20/8J21, both active Gi); templated/no-template/cofold FFAR3 all share the same open-TM6 geometry"
+        },
+        "consequence": "AF3 cannot supply two distinct states for these sequences: every run converges to one open-intermediate conformation. Two-state coverage must rely on experimental state references (8J24/8J21 active; 8Y6Y inactive for FFAR2) plus a documented FFAR3 inactive strategy; pending user decision.",
+        "rcsb_inactive_search": "UniProt O15552 entries: 21TY 8J22 8J23 8J24 8T3S 8Y6W 8Y6Y 9CLW 9CM3 9CM7 9K1D 9NS9; only 8Y6Y is antagonist/no-G-protein inactive. 8J23 'apo' still contains G protein chains (inactive_candidates/ inspection), so active-like. UniProt O14843 entries: 8J20 8J21 only, both active Gi."
+      },
+      "user_decision_2026-11-27": {
+        "inactive_state": "8Y6Y experimental inactive receptor (FFAR2, GLPG0974 antagonist structure) as inactive backbone; FFAR3 inactive built as homology model on the same 8Y6Y backbone with FFAR3 supplied sequences threaded (side-chain replacement, inactive backbone preserved); the seven study backgrounds' mutations introduced on top; all homology-model origin and side-chain edits documented",
+        "active_state": "deliver active receptors on the experimental 8J24-D (FFAR2) / 8J21-D (FFAR3) backbones; introduce supplied-background substitutions and study mutations by site-directed side-chain modeling (constrained minimization), retaining experimental active main-chain geometry; AF3 open-intermediate models retained as a separate evidence layer, not relabeled as experimental-active",
+        "rationale": "AF3 template conditioning verified featurized but conformationally ineffective (pairwise RMSD 0.46-0.63 A); no AF3 run yields a closed TM6; no inactive FFAR3 entry exists in PDB",
+        "pending_implementation": [
+          "sequence map: supplied trimmed background sequences vs 8J24-D/8J21-D/8Y6Y receptor chains (incl. ICL3 indel handling) — DONE in Stage A instructions.json",
+          "side-chain mutation modeling + rotamer/steric QC + constrained minimization — DONE Stage B (PDBFixer 1.9 + two-stage OpenMM CHARMM36 minimization)",
+          "post-build state re-validation with state_test_v2/internal_tm6_metric on every delivered receptor — DONE 14/14 intended-state match, final_state_classification.py",
+          "common-frame alignment of all accepted active+inactive structures (requirement #3): reference, residue mask, transform matrix, RMSD, coverage — DONE align_common_frame.py, 14 CIFs + alignment_manifest.json"
+        ],
+        "implementation_completion_2026-11-27": {
+          "deliverables": "14 receptors: 7 backgrounds x {active, inactive}, each as work/state_build/<state>/<tag>/state_model.pdb plus common-frame CIF work/state_build/common_frame/<state>_<tag>_commonframe.cif",
+          "stage_A": "prep_state_build.py; manifest work/state_build/stage_a_manifest.json; all 14 cover the full trimmed target (FFAR2 266 aa, FFAR3 262 aa, no terminal gaps); ICL3 rebuilt as internal insertions (FFAR2 active 14 aa, FFAR3 active 6 aa, inactive 10/7 aa); per-job mutations and insertions documented in instructions.json",
+          "stage_B": {
+            "engine": "PDBFixer 1.9 (applyMutations; missingResidues consumed by addMissingAtoms in 1.9, no applyMissingResidues API) + OpenMM 8.1.2, charmm36.xml, CPU, CustomExternalForce on N/CA/C/O",
+            "restraint_schedule": "two-stage: k=10 kJ/mol/nm^2, 20000 steps to unwind geometric-loop overlaps (observed E0 up to 1.18e11 kJ/mol), then k=1000, 5000 steps to restore experimental backbone",
+            "energy_final_kJ_per_mol_range": [
+              -10835.69,
+              -7611.65
+            ],
+            "max_force_final_range_kJ_per_mol_nm": [
+              57.22,
+              169.54
+            ],
+            "residue_numbering_fix": "topology residues renumbered sequentially 1..N before PDB write; PDBFixer insertion resSeq collisions otherwise merged in gemmi readers",
+            "report_glob": "work/state_build/*/*/stage_b_report.json"
+          },
+          "stage_C": {
+            "artifact": "work/state_build/stage_c_verification.json",
+            "sequence": "14/14 exact match to trimmed target FASTA",
+            "retained_backbone_rmsd_A": {
+              "active": [
+                0.665,
+                1.157
+              ],
+              "inactive": [
+                0.979,
+                1.581
+              ]
+            },
+            "same_state_tm6_tip_rmsd_A": {
+              "active": [
+                0.6,
+                0.83
+              ],
+              "inactive": [
+                0.43,
+                1.16
+              ]
+            },
+            "core_rmsd_vs_same_state_ref_A": {
+              "active": [
+                0.67,
+                1.16
+              ],
+              "inactive": [
+                0.98,
+                2.49
+              ],
+              "note": "inactive FFAR3 largest values reflect threading onto the ~50%-identity 8Y6Y backbone; inactive main chain retained by construction"
+            },
+            "provenance": "sha256 per model in stage_c_verification.json"
+          },
+          "common_frame": {
+            "script": "work/active_state/scripts/align_common_frame.py",
+            "reference": "8J24 chain D",
+            "mask": "global-alignment TM-core CA pairs excluding first/last 6 residues, modeled ICL3 insertions, and the TM6 tip window 0.745-0.80",
+            "fit_pairs": [
+              220,
+              224
+            ],
+            "fit_rmsd_A_range": [
+              0.591,
+              2.809
+            ],
+            "outputs": "work/state_build/common_frame/ (14 CIFs + alignment_manifest.json with per-structure 4x4 transform)",
+            "integrity_check": "all 14 CIFs re-read with full length (266/262 residues, one CA each) and reproduce PDB TM6-tip values to <0.02 A; the earlier ~20 A classification anomaly was traced to an ad-hoc loader chain/path bug, not to coordinate or CIF damage"
+          },
+          "final_state_classification": {
+            "script": "work/active_state/scripts/final_state_classification.py",
+            "artifact": "work/active_state/qc/final_state_classification.json",
+            "rule": "Kabsch superposition on all common CA pairs; lower mean CA displacement in calibrated TM6-tip window (ref fraction 0.745-0.80) decides state; cross-checked with frame-independent internal R3.50-to-TM6-tip distance",
+            "intended_state_match": "14/14",
+            "active_models": "tm6tip vs active ref 0.60-0.83 A vs vs inactive 8Y6Y 1.73-1.99 A; internal R3.50-TM6tip 17.19-17.94 A",
+            "inactive_models": "tm6tip vs active ref 2.72-3.46 A vs vs inactive 8Y6Y 0.43-1.16 A; internal 15.93-16.81 A",
+            "state_separation": "no overlap between states in either metric; active internal >=17.19 A vs inactive <=16.81 A",
+            "controls": {
+              "8Y6Y-A vs 8J24-D": "tm6tip 3.64 A, internal 16.56 A -> inactive-like",
+              "9CM7-R vs 8J24-D": "tm6tip 0.72 A, internal 18.14 A -> active-like",
+              "internal_anchors": "8J24-D 17.66 A, 8J21-D 17.33 A (active); 8Y6Y-A 16.56 A (inactive); cross-receptor external RMSD rejected as control because cross-species global alignment drifts in the TM6 window (25.77 A artifact), internal metric used instead"
+            }
+          },
+          "gate_status": "initial-structure gate (state QC, terminal boundaries, sequence/mutation validation, common frame) PASSED for all 14 receptors; downstream receptor preparation/topology may proceed"
+        }
+      },
+      "experiment_anchored_build_pipeline": {
+        "output_root": "work/state_build/{active,inactive}/<job_tag>/",
+        "stage_A": "work/active_state/scripts/prep_state_build.py (base python+gemmi): single-chain extraction, HET removal, backbone-exclusive residue deletion, sequential renumbering; emits backbone_prepared.pdb + instructions.json (point mutations, internal ICL3 insertions, coverage)",
+        "stage_B": "work/active_state/scripts/run_pdbfixer_build.py (relax conda env, PDBFixer 1.9 + OpenMM 8.1.2): applyMutations on original resSeq, manually keyed missingResidues inserted via addMissingAtoms, hydrogens pH 7.4, CHARMM36 vacuum two-stage minimization with N/CA/C/O restraints (k=10 then k=1000 kJ/mol/nm^2) so geometric-loop overlaps unwind before experimental state geometry is restored; sequential 1..N renumbering before PDB write to avoid insertion resSeq collisions",
+        "stage_C": "work/active_state/scripts/verify_state_build.py: target sequence identity, retained-backbone RMSD, same-state TM6-tip/core metrics, sha256; final two-state classification by work/active_state/scripts/final_state_classification.py (14/14 intended-state match, qc/final_state_classification.json)",
+        "backbones": {
+          "active_FFAR2": "8J24 chain D",
+          "active_FFAR3": "8J21 chain D",
+          "inactive_FFAR2": "8Y6Y chain A (experimental antagonist)",
+          "inactive_FFAR3": "8Y6Y chain A backbone with FFAR3 sequence threaded, ~50% identity, inactive main chain retained by construction"
+        },
+        "coverage": "all 14 builds cover full trimmed target sequences; ICL3 loops absent from experimental coordinates are rebuilt (14 aa FFAR2 active, 6 aa FFAR3 active, 10/7 aa inactive) and marked as modeled regions",
+        "af3_role": "AF3 open-intermediate models are retained as a separate evidence layer only; the delivered two-state receptors are experiment-anchored, not AF3 relabeled"
+      }
+    },
+    "state_validation_note": "CORRECTED 2026-11-27: state assigned only via calibrated structural QC (state_test_v2 + internal_tm6_metric). All AF3-generated receptors are open-TM6 active-like/intermediate regardless of templates or G-protein input. The seven original template-free models must NOT be labeled inactive; they are the same open-intermediate state as the templated batch.",
+    "active_cofold_submission": {
+      "task_id": "t-20261127172936-wp7gw",
+      "submitted": "2026-11-27",
+      "queue": "Anew-A800-shared",
+      "job_tag": "af3fold_ffar_active_gi_cofold",
+      "n_jobs": 7,
+      "input_dir": "work/active_state/af3_input",
+      "output_dir": "work/active_state/af3_output",
+      "composition": "trimmed receptor (R) + GNAI1 construct (G) + GNB1 (B) + GNG2 construct (N), templates=[]",
+      "status": "submitted_running"
+    },
+    "inactive_trim_status": {
+      "status": "completed",
+      "output_dir": "work/active_state/inactive_trimmed",
+      "n_structures": 7,
+      "sequence_verified": true,
+      "note": "original residue numbering retained; full-length models untouched; manifest inactive_trim_manifest.json"
+    }
+  },
+  "execution_update_2026-11-29": {
+    "authorized": "User requested proceeding with the plan",
+    "verification_task": "t-20261129203814-mmgg9",
+    "verification_status": "failed; lower leaflet only 126 versus required 128",
+    "pad30_trial": "scratch_padtest/pad30: 146/146 lipids, strict preprocessing passed but minimization failed with infinite force from interlipid contacts",
+    "diagnosis": "Atoms 27923 and 37577 (distinct POPC molecules) separated by 0.004123 nm under PBC",
+    "remediation": "Diagnostic rigid lipid rotations against full periodic environment; original input retained. Smaller EM step with unconstrained preliminary minimization also failed. No batch fan-out before full gate.",
+    "qc_fix": "qc_gmxbuilder_build.sh now explicitly rejects nonfinite energies/forces, nonconvergence and Fmax >= 1000",
+    "formal_apo_systems_passed": 14,
+    "formal_complexes_passed": 0,
+    "rotation_diagnostic": {
+      "report": "work/membrane_build/scratch_padtest/pad30/premini/rotated.json",
+      "lipids": 292,
+      "moved_lipids": 255,
+      "lipid_contacts_below_005nm": 0,
+      "preserved": "Protein/solvent/ion coordinates, atom order, lipid centres and internal geometries (before GRO rounding)",
+      "strict_grompp": "passed without maxwarn; zero warning matches",
+      "minimization": "converged in 2472 steps, Fmax 813.4892; early LINCS warnings retained",
+      "geometry": "zero receptor D-like residues, intact SG-SG 0.202709 nm, no lipid glycerol chirality flips or trans double bonds",
+      "summary": "work/membrane_build/scratch_padtest/pad30/premini/diagnostic_summary.json",
+      "rotation_input_backup": "work/membrane_build/scratch_padtest/pad30/premini/#rotated.gro.1#"
+    },
+    "verification_r2_task": "t-20261129215059-47xzk",
+    "verification_r2_status": "assembly/minimization accepted; archive hash verification passed",
+    "batch_monitor": {
+      "last_observed_utc": "2026-11-29T16:17:32.499006+00:00",
+      "counts": {
+        "assembly_minimization_accepted": 14
+      },
+      "manifest": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/membrane_build/batch/submission_manifest.json"
+    },
+    "verification_r2_acceptance": "work/membrane_build/accepted/active_ffar2_wt/acceptance.json",
+    "remaining_13": "all submitted; per-system task receipts and live observations in work/membrane_build/batch/submission_manifest.json",
+    "ligand_inputs": "27 ligand structures/SMILES and CGenFF cache not found in current project; existing path requested from user"
+  },
+  "compute_queue_policy": {
+    "preferred_queue": "Peptide-L20",
+    "user_instruction": "单体系cMD20ns×3、OPES与pmx state FEP，GPU任务提交L20",
+    "applies_to": "Current unfinished apo builds and subsequent submissions",
+    "migration": "12 live/queued A800 tasks cancelled (Killed confirmed); replacements use isolated systems_l20 output directories. Accepted WT retained. Existing triple-mutant packing failure retained for repair rather than identical resubmission.",
+    "manifest": "work/membrane_build/batch/submission_manifest.json",
+    "queue_note": "User 2026-12-01 authorizes parallel full-length tasks on Peptide-L20 q-20260924124840-j2j84; L20 resource profile belongs to a different queue.",
+    "resource_profile": {
+      "Flavor": "custom",
+      "ResourceSpec": {
+        "Family": "ml.gni3cgd",
+        "CPU": 4,
+        "Memory": 16,
+        "GPUNum": 1
+      },
+      "reference_task": "t-20261130162715-clpzn",
+      "shared_implementation": "/anew-vepfs/home/yipingyu/code/tools/task_submit/resource_profiles.py"
+    }
+  },
+  "apo_batch_completion_audit": {
+    "accepted": 14,
+    "failed": 0,
+    "report": "work/membrane_build/batch/completion_audit.json",
+    "failed_systems": [],
+    "failure_cause": "Historical failures repaired; prior audit retained in completion_audit_before_repairs.json",
+    "fmax_range_kj_mol_nm": [
+      867.90472,
+      999.70093
+    ],
+    "archives_verified": true,
+    "new_batch_equilibration_executed": false,
+    "new_batch_production_executed": false,
+    "warning_audit_correction": "Early minimization LINCS counts corrected from mdrun stderr; old archives retained."
+  },
+  "apo_repair_2026-11-30": {
+    "strategy": "Reuse preserved raw assemblies; retain coarse rigid rotation, then refine only residual lipid contacts on 0.25 degree azimuth grid, scoring rounded GRO coordinates under full PBC. No threshold relaxation or atom/molecule removal.",
+    "queue": "Peptide-L20",
+    "scope": "Two failed apo systems; full strict grompp, minimization, receptor and lipid geometry gates before acceptance",
+    "status": "complete: 14/14 apo assembly/minimization accepted",
+    "manifest": "work/membrane_build/batch/submission_manifest.json",
+    "additional_strategy": "For FFAR3 R258A, fine azimuth rotations remained trapped. Permit <=0.03 nm rigid XY centre shifts measured from original coordinates; all Z, intramolecular geometry, protein/solvent and counts fixed. Original zero <0.05 nm lipid contact gate retained.",
+    "remaining_task": "t-20261130001310-bgzfn",
+    "report": "work/membrane_build/batch/completion_audit.json"
+  },
+  "next_execution_stage": {
+    "stage": "bound-complex single-system cMD20ns x3 / OPES / conformational state FEP pilot",
+    "queue": "L20",
+    "cmd_status": "3 independent replicas submitted, no completed trajectories yet",
+    "complex_examples_accepted": 3,
+    "physical_state_endpoints_validated": false,
+    "production_schedule": "Each job equilibrates independently then stops after exactly 20 ns, not original 5x10 ns",
+    "freeze_policy": "Only after cMD, OPES and valid active-to-inactive thermodynamic cycle all pass"
+  },
+  "single_system_protocol_validation_request": {
+    "plan": "work/single_system_pilot/pilot_plan.json",
+    "status": "Serial execution smoke validated: cMD, real-complex ligand-RMSD OPES and state-restraint switch/pmx. Physical state-FEP endpoint/correction validation remains; no full sampling/convergence or scale-out approval.",
+    "cmd_ns_per_replica": 20,
+    "cmd_replicas": 3,
+    "opes_cv": "receptor-aligned ligand heavy-atom RMSD",
+    "state_fep": "G_inactive - G_active for identical chemistry, using validated macrostate restraint/confinement cycle and pmx work/BAR analysis; current AF3 group labels do not qualify as endpoints",
+    "scale_out": "only after pilot is validated and frozen",
+    "queue": "Peptide-L20",
+    "cmd_submission_manifest": "work/single_system_pilot/cmd/submission_manifest.json"
+  },
+  "complex_examples_2026_11_30": {
+    "requested_examples": 3,
+    "ligand": "C2 acetate, formal charge -1",
+    "examples": [
+      "active_ffar2_wt_C2",
+      "active_ffar3_wt_C2",
+      "inactive_ffar3_wt_C2"
+    ],
+    "identities": 2,
+    "state_specific_builds": 3,
+    "input_group_labels_not_validated_states": true,
+    "docking": "3 seeds per example, exhaustiveness 32, 18 A cube, 20 poses requested per seed; all selected representatives supported by all 3 seeds",
+    "parameters": "Exact ACET template from installed CHARMM36 Mar2019 / CGenFF4.1, atom-mapped SMILES, research assignment disabled",
+    "status": "3/3 state-labelled examples accepted through minimization; 2 unique receptor-ligand identities",
+    "manifest": "work/complex_build/complex_manifest.json",
+    "original_L20_build_task": "t-20261130141052-8cqfr cancelled while queued; CPU geometry/QC advanced locally",
+    "GPU_queue": "L20",
+    "accepted_builds": 3,
+    "unique_baseline_identities": 2,
+    "report": "work/complex_build/completion_audit.json",
+    "summary_csv": "work/complex_build/complex_qc_summary.csv"
+  },
+  "state_endpoint_audit_2026_11_30": {
+    "report": "work/complex_build/state_endpoint_precheck.json",
+    "index_error": "Legacy internal_tm6_metric.py used m+2 (Y/F) rather than central R at m+1 in ERY/ERF; script corrected, historical JSONs retained but those values are not R3.50 distances",
+    "pair_CA_rmsd_A": {
+      "FFAR2": 0.0113354895,
+      "FFAR3": 0.6786224219
+    },
+    "result": "Current paired AF3 labels are not accepted thermodynamic active/inactive endpoints; prior state separation claims do not establish basin separation",
+    "block_only": "Conformational free energy interpretation; complex construction can continue"
+  },
+  "l20_resource_and_runtime_fix_2026_11_30": {
+    "report": "work/single_system_pilot/l20_fix/fix_report.json",
+    "configuration_tests_passed": 8,
+    "pmx_demo_OPES_test": "30-step CPU GROMACS plus split-RMSD OPES passed; not FFAR science data",
+    "OPES_plugin": "/anew-vepfs/home/yipingyu/code/tools/plumed-opes-plugin/v2.9.3/OPESmetad.so",
+    "GPU_OPES_probe": "GPU 30-step execution passed; original report-checker read wrong log and was fixed. Real FFAR2-C2 5000-step OPES task Success.",
+    "cmd_new_tasks": [
+      "t-20261130163740-x9v7w",
+      "t-20261130163744-vpx2s",
+      "t-20261130163747-z2tpw"
+    ],
+    "cmd_runtime": "First replica observed running GPU equilibration; none of the 20 ns trajectories completed yet"
+  },
+  "gpu_execution_policy": {
+    "queue": "Peptide-L20",
+    "mode": "parallel full-length production",
+    "authorization_date": "2026-12-01",
+    "max_submitted_or_running_gpu_tasks": 6,
+    "stop_after_smoke": false,
+    "supersedes": "2026-11-30 single-GPU serial smoke restriction",
+    "scope": "one bound FFAR2-C2 pilot; no expansion to all systems",
+    "state_fep_gate": "validated A/I basins and complete correction cycle required before production submission"
+  },
+  "technical_smoke_execution_v1": {
+    "report": "work/single_system_pilot/serial_smoke_summary.json",
+    "cmd_execution": true,
+    "real_complex_OPES_execution": true,
+    "state_restraint_switch_pmx_plumbing": true,
+    "full_20ns_replicates_completed": 0,
+    "state_free_energy_physical_validation": false,
+    "one_GPU_serial": true
+  },
+  "parallel_production_2026_12_01": {
+    "manifest": "work/single_system_pilot/production_20261201/manifest.json",
+    "cmd": "3 x20ns, replica1 resumes existing unbiased checkpoint to total20ns",
+    "opes": "3 x20ns independent biases, exploratory parameters require assessment",
+    "fep": "not submitted: state basin definitions and complete restraint corrections remain unresolved",
+    "scientific_protocol_frozen": false,
+    "task_ids": [
+      "t-20261201120514-gsrgz",
+      "t-20261201120517-hh2xz",
+      "t-20261201120520-rc8sz",
+      "t-20261201120523-kz9n6",
+      "t-20261201120527-mr4sf",
+      "t-20261201120530-cdnl8"
+    ],
+    "submission_status": "all six accepted; see live status.json",
+    "live_status": "work/single_system_pilot/production_20261201/status.json"
+  }
+}

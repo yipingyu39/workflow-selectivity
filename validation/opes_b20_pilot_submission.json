@@ -1,0 +1,14 @@
+{
+  "task_id": "t-20261209121849-bhxgw",
+  "task_name": "selectivity-ffar2-c2-opes-b20-r1-pilot-20261209",
+  "submitted_at": "2026-12-09",
+  "protocol": "Fresh single-replica 20 ns OPES_METAD ligand-RMSD pilot",
+  "cv": "Receptor-C-alpha-aligned C2 acetate heavy-atom RMSD to reference pose",
+  "barrier_kj_mol": 20,
+  "sigma_nm": 0.02,
+  "pace_steps": 100,
+  "previous_barrier_kj_mol": 5,
+  "decision_rule": "Submit replica_02 only if this pilot shows a substantial, numerically stable and sustained CV excursion; otherwise escalate barrier only after inspecting completed COLVAR, KERNELS and numerical logs.",
+  "prior_outputs_deleted": ["replica_01", "replica_02", "replica_03"],
+  "prior_analysis_retained": "analysis_report/"
+}

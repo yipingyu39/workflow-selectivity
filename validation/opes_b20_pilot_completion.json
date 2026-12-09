@@ -1,0 +1,28 @@
+{
+  "trajectory_complete": true,
+  "production_ns": 20,
+  "scientific_convergence_validated": false,
+  "physical_state_deltaG": null,
+  "replica": {
+    "kind": "opes",
+    "replica": 1,
+    "seed": 2026120101,
+    "directory": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/production_20261201/opes/replica_01",
+    "production_ns": 20,
+    "resume": false,
+    "queue": "Peptide-L20",
+    "queue_id": "q-20260924124840-j2j84",
+    "flavor": "ml.gni3c.6xlarge",
+    "task_name": "selectivity-ffar2-c2-opes-b20-r1-pilot-20261209",
+    "state_free_energy_result": false,
+    "status": "prepared",
+    "parameter_status": "BARRIER=20 kJ mol^-1 single-replica ligand-RMSD escalation pilot; submit a second replica only after CV excursion QC",
+    "bias": {
+      "BARRIER_kj_mol": 20,
+      "SIGMA_nm": 0.02,
+      "PACE_steps": 100
+    },
+    "start_gro_sha256": "9e12d938acbcb702d1f547f77e731d1de3cb3a7075a4b38ef69118db01165471",
+    "plumed_sha256": "fe3260e1bb996ff292bd5adc0720c35e3d0924d82bc21ce33b5d54784d0564bc"
+  }
+}

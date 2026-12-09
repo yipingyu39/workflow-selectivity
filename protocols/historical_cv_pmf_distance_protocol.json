@@ -1,0 +1,138 @@
+{
+  "workflow_version": "comparative-cv-pmf-v1-locked-for-field-test",
+  "scope": "full WT/R180A C2-bound comparative CV-PMF production test; report no DeltaDeltaG until convergence analysis passes",
+  "target": "DeltaDeltaG_state = DeltaG_inactive-active(R180A) - DeltaG_inactive-active(WT)",
+  "shared_cv": "Tyr100 CA to COM(TM6 residues 203-209 CA)",
+  "biased_path": {
+    "duration_ps": 200,
+    "start_nm": 1.731,
+    "end_nm": 1.531,
+    "kappa_kj_mol_nm2": 2000
+  },
+  "umbrella": {
+    "centers_nm": [
+      1.531,
+      1.581,
+      1.631,
+      1.681,
+      1.731
+    ],
+    "kappa_kj_mol_nm2": 2000,
+    "equilibration_ns_per_window": 2,
+    "production_ns_per_window": 20,
+    "replicas": 3
+  },
+  "total_biased_production_ns": 600,
+  "required_analysis_after_runs": [
+    "WHAM/MBAR",
+    "histogram-overlap matrix",
+    "replica consistency",
+    "block convergence",
+    "active/inactive basin-boundary sensitivity",
+    "orthogonal state-classifier reweighting"
+  ],
+  "runs": [
+    {
+      "genotype": "wt",
+      "replica": 1,
+      "path": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/wt/replica_01",
+      "cv_atoms_1based": {
+        "Tyr100_CA": 1631,
+        "TM6_tip_CA": [
+          3334,
+          3351,
+          3367,
+          3374,
+          3384,
+          3401,
+          3425
+        ]
+      }
+    },
+    {
+      "genotype": "r180a",
+      "replica": 1,
+      "path": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/r180a/replica_01",
+      "cv_atoms_1based": {
+        "Tyr100_CA": 1631,
+        "TM6_tip_CA": [
+          3320,
+          3337,
+          3353,
+          3360,
+          3370,
+          3387,
+          3411
+        ]
+      }
+    },
+    {
+      "genotype": "wt",
+      "replica": 2,
+      "path": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/wt/replica_02",
+      "cv_atoms_1based": {
+        "Tyr100_CA": 1631,
+        "TM6_tip_CA": [
+          3334,
+          3351,
+          3367,
+          3374,
+          3384,
+          3401,
+          3425
+        ]
+      }
+    },
+    {
+      "genotype": "r180a",
+      "replica": 2,
+      "path": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/r180a/replica_02",
+      "cv_atoms_1based": {
+        "Tyr100_CA": 1631,
+        "TM6_tip_CA": [
+          3320,
+          3337,
+          3353,
+          3360,
+          3370,
+          3387,
+          3411
+        ]
+      }
+    },
+    {
+      "genotype": "wt",
+      "replica": 3,
+      "path": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/wt/replica_03",
+      "cv_atoms_1based": {
+        "Tyr100_CA": 1631,
+        "TM6_tip_CA": [
+          3334,
+          3351,
+          3367,
+          3374,
+          3384,
+          3401,
+          3425
+        ]
+      }
+    },
+    {
+      "genotype": "r180a",
+      "replica": 3,
+      "path": "/anew-vepfs/home/yipingyu/code/project/selectivity/work/single_system_pilot/comparative_cv_pmf_20261207/full_comparative_cv_pmf_v1/r180a/replica_03",
+      "cv_atoms_1based": {
+        "Tyr100_CA": 1631,
+        "TM6_tip_CA": [
+          3320,
+          3337,
+          3353,
+          3360,
+          3370,
+          3387,
+          3411
+        ]
+      }
+    }
+  ]
+}

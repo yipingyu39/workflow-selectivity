@@ -1,0 +1,66 @@
+[
+  {
+    "model": "active_ffar2_e166l_l183m_c184a",
+    "tm6_vs_active_exp": 20.14,
+    "tm6_vs_inactive_exp": 1.76
+  },
+  {
+    "model": "active_ffar2_r180a",
+    "tm6_vs_active_exp": 20.01,
+    "tm6_vs_inactive_exp": 1.73
+  },
+  {
+    "model": "active_ffar2_r255a",
+    "tm6_vs_active_exp": 20.18,
+    "tm6_vs_inactive_exp": 1.79
+  },
+  {
+    "model": "active_ffar2_wt",
+    "tm6_vs_active_exp": 20.14,
+    "tm6_vs_inactive_exp": 1.74
+  },
+  {
+    "model": "active_ffar3_r185a",
+    "tm6_vs_active_exp": 21.1
+  },
+  {
+    "model": "active_ffar3_r258a",
+    "tm6_vs_active_exp": 21.07
+  },
+  {
+    "model": "active_ffar3_wt",
+    "tm6_vs_active_exp": 21.02
+  },
+  {
+    "model": "inactive_ffar2_e166l_l183m_c184a",
+    "tm6_vs_active_exp": 20.66,
+    "tm6_vs_inactive_exp": 0.43
+  },
+  {
+    "model": "inactive_ffar2_r180a",
+    "tm6_vs_active_exp": 20.5,
+    "tm6_vs_inactive_exp": 0.78
+  },
+  {
+    "model": "inactive_ffar2_r255a",
+    "tm6_vs_active_exp": 20.59,
+    "tm6_vs_inactive_exp": 0.76
+  },
+  {
+    "model": "inactive_ffar2_wt",
+    "tm6_vs_active_exp": 20.66,
+    "tm6_vs_inactive_exp": 0.54
+  },
+  {
+    "model": "inactive_ffar3_r185a",
+    "tm6_vs_active_exp": 20.98
+  },
+  {
+    "model": "inactive_ffar3_r258a",
+    "tm6_vs_active_exp": 20.91
+  },
+  {
+    "model": "inactive_ffar3_wt",
+    "tm6_vs_active_exp": 20.74
+  }
+]
